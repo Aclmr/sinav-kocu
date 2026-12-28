@@ -1,0 +1,7 @@
+# Gizli anahtar: ASLA GitHub'a gitmemeli
+.env
+.streamlit/secrets.toml
+
+.venv/
+__pycache__/
+*.pyc
