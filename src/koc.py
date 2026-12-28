@@ -21,6 +21,7 @@ from src.semalar import Degerlendirme, GeriBildirim, Olcut, SoruPaketi
 
 PROMPT_KLASORU = Path(__file__).resolve().parents[1] / "prompts"
 UYGULAMA_SURUMU = "v2"  # Uygulamanın kullandığı değerlendirme promptu
+SORU_PROMPTU = "soru_uretme_v2"
 TOPLAM_PUAN = 10
 
 
@@ -59,7 +60,7 @@ def olcutleri_yaz(olcutler: list[Olcut]) -> str:
 # 1. adım: soru üretme
 # ---------------------------------------------------------------------------
 def soru_uret(ders_notu: str, soru_turu: str = "Karışık", onceki_sorular: list[str] | None = None) -> SoruPaketi:
-    sistem, sablon = prompt_oku("soru_uretme")
+    sistem, sablon = prompt_oku(SORU_PROMPTU)
     kullanici = doldur(
         sablon,
         ders_notu=ders_notu,

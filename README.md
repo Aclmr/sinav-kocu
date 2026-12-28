@@ -27,6 +27,7 @@ ders notu ──> [1] soru üret ──> soru + ölçütler + örnek cevap
 |---|---|
 | Zero-shot | `prompts/degerlendirme_v1.md`: karşılaştırmanın başlangıç noktası |
 | Role prompting | Sistem promptları: sınav hazırlayan ve kâğıt okuyan öğretim üyesi, çalışma koçu |
+| Few-shot | `prompts/degerlendirme_v3.md`: başka derslerden üç çözülmüş puanlama örneği |
 | Structured output | `src/semalar.py`: her adımın çıktısı şemaya uygun JSON |
 | Prompt chaining | `src/koc.py`: soru üretme, değerlendirme ve geri bildirim adımları |
 

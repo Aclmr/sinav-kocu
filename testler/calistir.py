@@ -42,14 +42,18 @@ def prompt_kimligi(surum: str) -> str:
 
 
 def metinden_puan(metin: str) -> float | None:
-    """v1 serbest metin döndürüyor. '7/10', '10 üzerinden 7' veya 'Puan: 7' kalıplarını arar."""
-    sayi = r"(\d{1,2}(?:[.,]\d+)?)"
-    for kalip in (sayi + r"\s*/\s*10\b", r"10\s*üzerinden\W*" + sayi, r"[Pp]uan\w*\W*" + sayi):
-        eslesme = re.search(kalip, metin)
-        if eslesme:
-            puan = float(eslesme.group(1).replace(",", "."))
-            return puan if puan <= 10 else None
-    return None
+    """
+    v1 serbest metin döndürüyor. '7/10', '10 üzerinden 7' veya 'Puan: 7' kalıplarını arar.
+    Birden fazla kalıp varsa metinde EN ÖNCE geçeni alır: model puanı ilk cümlede söylüyor, sonraki
+    '10/10 alabilmek için...' gibi ifadeler puan değil.
+    """
+    sayi = r"(?<![\d.,])(\d{1,2}(?:[.,]\d+)?)(?![\d])"
+    kaliplar = (sayi + r"\s*/\s*10\b", r"10\s*üzerinden\W*" + sayi, r"[Pp]uan\w*\W*" + sayi + r"(?!\s*üzerinden)")
+    eslesmeler = [e for e in (re.search(k, metin) for k in kaliplar) if e]
+    if not eslesmeler:
+        return None
+    puan = float(min(eslesmeler, key=lambda e: e.start()).group(1).replace(",", "."))
+    return puan if puan <= 10 else None
 
 
 def puanla(surum: str, soru: dict, metin: str) -> tuple[float | None, str]:

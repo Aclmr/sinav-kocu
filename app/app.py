@@ -18,7 +18,7 @@ KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK))
 from src.gemini import MODEL, KocHatasi  # noqa: E402
 from src.koc import (  # noqa: E402
-    TOPLAM_PUAN, UYGULAMA_SURUMU, degerlendir, geri_bildirim_ver, prompt_oku, soru_uret,
+    SORU_PROMPTU, TOPLAM_PUAN, UYGULAMA_SURUMU, degerlendir, geri_bildirim_ver, prompt_oku, soru_uret,
 )
 
 EN_AZ_NOT = 200       # bundan kısa nottan anlamlı soru çıkmıyor
@@ -161,7 +161,7 @@ kod kontrol eder.
 """
     )
     st.markdown("#### Sistem promptları")
-    for baslik, ad in [("1. Soru üretme", "soru_uretme"),
+    for baslik, ad in [("1. Soru üretme", SORU_PROMPTU),
                        (f"2. Değerlendirme ({UYGULAMA_SURUMU})", f"degerlendirme_{UYGULAMA_SURUMU}"),
                        ("3. Geri bildirim", "geri_bildirim")]:
         with st.expander(baslik):
