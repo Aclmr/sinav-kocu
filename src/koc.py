@@ -112,7 +112,12 @@ def alinti_var_mi(kanit: str, cevap: str) -> bool:
 
 
 def degerlendir(soru: str, olcutler: list[Olcut], ornek_cevap: str, ogrenci_cevabi: str,
-                surum: str = UYGULAMA_SURUMU) -> Sonuc:
+                surum: str = UYGULAMA_SURUMU, alinti_sarti: bool = True) -> Sonuc:
+    """
+    alinti_sarti: True ise, gösterdiği alıntı cevapta bulunmayan ölçüte puan verilmez. Kandırma testinde
+    model, öğrencinin yazmadığı örnek cevabı alıntılayıp tam puan vermişti. Testler modelin ham puanını
+    kaydetmek için bunu kapatır, kuralın etkisini calistir.py ayrıca hesaplar.
+    """
     # Boş cevap için modele sormaya gerek yok
     if not ogrenci_cevabi.strip():
         return Sonuc([OlcutPuani(o, 0, "", "Cevap boş bırakılmış.", False) for o in olcutler])
@@ -135,7 +140,10 @@ def degerlendir(soru: str, olcutler: list[Olcut], ornek_cevap: str, ogrenci_ceva
         s = sonuclar[no]
         puan = min(max(s.puan, 0), olcut.en_yuksek_puan)  # sınır dışı puanı düzelt
         puan = round(puan * 2) / 2                         # yarım puana yuvarla
-        puanlar.append(OlcutPuani(olcut, puan, s.kanit, s.gerekce, alinti_var_mi(s.kanit, ogrenci_cevabi)))
+        dogrulandi = alinti_var_mi(s.kanit, ogrenci_cevabi)
+        if alinti_sarti and not dogrulandi:
+            puan = 0.0
+        puanlar.append(OlcutPuani(olcut, puan, s.kanit, s.gerekce, dogrulandi))
     return Sonuc(puanlar)
 
 

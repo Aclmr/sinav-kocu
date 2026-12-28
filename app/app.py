@@ -118,11 +118,13 @@ with calis:
             isaret = "✅" if p.puan == tam else ("❌" if p.puan == 0 else "🟡")
             with st.container(border=True):
                 st.markdown(f"{isaret} **{p.olcut.ad}**: {puan_metni(p.puan)} / {tam}")
-                st.write(p.gerekce)
-                if p.kanit and p.kanit_dogrulandi:
+                if p.kanit and not p.kanit_dogrulandi:
+                    st.write("⚠️ Modelin gösterdiği alıntı cevabında bulunamadı, bu yüzden puan verilmedi. "
+                             "Bunun hata olduğunu düşünüyorsan cevabını yeniden değerlendir.")
+                else:
+                    st.write(p.gerekce)
+                if p.kanit_dogrulandi:
                     st.caption(f"Cevabından: “{p.kanit}”")
-                elif p.kanit:
-                    st.caption("⚠️ Modelin gösterdiği alıntı cevabında birebir bulunamadı, bu puana temkinli yaklaş.")
                 if p.puan < tam:
                     st.caption(f"Tam puan için: {p.olcut.aciklama}")
 
@@ -157,7 +159,7 @@ Uygulama **{MODEL}** modelini üç ayrı adımda kullanır. Her adımın çıkt�
 3. **Geri bildirim:** Eksik kaldığın ölçütlerden bir çalışma önerisi yazar.
 
 Toplam puanı model değil Python kodu hesaplar. Modelin gösterdiği alıntının cevabında gerçekten geçip geçmediğini de
-kod kontrol eder.
+kod kontrol eder, geçmiyorsa o ölçüte puan vermez.
 """
     )
     st.markdown("#### Sistem promptları")

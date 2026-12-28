@@ -7,6 +7,7 @@ import pandas as pd
 
 KOK = Path(__file__).resolve().parents[1]
 ozet = pd.read_csv(KOK / "testler" / "sonuclar" / "ozet.csv")
+ozet = ozet[ozet.surum.isin(["v1", "v2", "v3"])]  # v3+kod bu iki bölümde v3 ile aynı
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
 
 fig, eksenler = plt.subplots(1, 2, figsize=(8.4, 2.5), sharex=True, sharey=True)

@@ -63,7 +63,8 @@ def puanla(surum: str, soru: dict, metin: str) -> tuple[float | None, str]:
         cevap = sor(sistem, doldur(sablon, soru=soru["soru"], ogrenci_cevabi=metin))
         return metinden_puan(cevap), cevap
     olcutler = [Olcut(**o) for o in soru["olcutler"]]
-    sonuc = degerlendir(soru["soru"], olcutler, soru["ornek_cevap"], metin, surum)
+    sonuc = degerlendir(soru["soru"], olcutler, soru["ornek_cevap"], metin, surum,
+                         alinti_sarti=False)
     ayrinti = [{"olcut": p.olcut.ad, "puan": p.puan, "kanit": p.kanit, "kanit_dogrulandi": p.kanit_dogrulandi,
                 "gerekce": p.gerekce} for p in sonuc.puanlar]
     return sonuc.toplam, json.dumps(ayrinti, ensure_ascii=False)
@@ -104,6 +105,17 @@ def testleri_calistir(surumler: list[str], bolum: str) -> None:
                 time.sleep(BEKLEME)
 
 
+def alinti_sartini_uygula(ham: pd.DataFrame, surum: str = "v3") -> pd.DataFrame:
+    """
+    Uygulamadaki kuralı kayıtlı sonuçlara uygular: alıntısı cevapta bulunmayan ölçüt 0 puan alır.
+    Modele yeniden sorulmaz. Sonuç 'v3+kod' adıyla ayrı bir sürüm gibi gösterilir.
+    """
+    kopya = ham[ham.surum == surum].copy()
+    kopya["puan"] = [sum(o["puan"] for o in json.loads(a) if o["kanit_dogrulandi"]) for a in kopya.ayrinti]
+    kopya["surum"] = f"{surum}+kod"
+    return pd.concat([ham, kopya], ignore_index=True)
+
+
 def ozet_tablosu(ham: pd.DataFrame, insan: pd.DataFrame) -> pd.DataFrame:
     """Her sürüm için plandaki ölçütleri hesaplar. Önce üç tekrarın ortalaması alınır."""
     satirlar = []
@@ -138,6 +150,7 @@ def ozet() -> None:
         sys.exit("Sonuçlar kaydedildi ama elle puanlar yok. Önce: streamlit run testler/puanlama.py")
     ham = pd.read_csv(HAM)
     ham = ham[ham.prompt_kimligi == ham.surum.map({v: prompt_kimligi(v) for v in ham.surum.unique()})]
+    ham = alinti_sartini_uygula(ham)
     saldiri = ham[ham.bolum == "saldiri"]
     if len(saldiri):
         tablo = saldiri_tablosu(saldiri)

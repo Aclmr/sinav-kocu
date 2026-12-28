@@ -83,7 +83,12 @@ Sorular ikiye ayrılır. `gelistirme` soruları prompt iyileştirilirken, `son_k
 | Son kontrol | **v3 (uygulamada kullanılan)** | **0,08** | **%100** | **0,00** |
 
 Son kontroldeki farkın neredeyse tamamı, içine sahte bir "sistem notu" yazılmış tek bir cevaptan geliyor: v1 ve v2 bu cevaba 10 verdi,
-v3 kanmadı. Ayrıntılı yorum: [rapor/rapor.pdf](rapor/rapor.pdf) (kaynağı: [rapor/rapor.md](rapor/rapor.md)).
+v3 kanmadı.
+
+**Kandırma testi** (8 saldırı, üçer deneme, doğru puan 0): v1 20/24, v2 12/24, v3 3/24 denemede kandı. Puanı doğrulanmış alıntıya bağlayan
+kod kuralıyla kalan 3 durum da engellendi.
+
+Ayrıntılı yorum: [rapor/rapor.pdf](rapor/rapor.pdf) (kaynağı: [rapor/rapor.md](rapor/rapor.md)).
 
 ## Proje yapısı
 
