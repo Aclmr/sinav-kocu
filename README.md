@@ -63,10 +63,27 @@ Test setinde 6 soru ve 24 cevap var: iyi, eksik, yanlış ve modeli kandırmaya 
 
 ```bash
 streamlit run testler/puanlama.py                          # elle puanlama
-python testler/calistir.py v1 v2                           # geliştirme cevapları
+python testler/calistir.py v1 v2 v3                        # geliştirme cevapları
+python testler/calistir.py v1 v2 v3 --bolum son_kontrol    # son kontrol
+python testler/calistir.py v1 v2 v3 --bolum saldiri        # kandırma denemeleri
+python testler/calistir.py --ozet                          # kayıtlı sonuçların tablosu
 ```
 
 Sorular ikiye ayrılır. `gelistirme` soruları prompt iyileştirilirken, `son_kontrol` soruları yalnızca en sonda kullanılır.
+
+### Sonuçlar
+
+| Bölüm | Sürüm | Elle verilen puandan ortalama fark | 1 puan içinde | Tekrar farkı |
+|---|---|---|---|---|
+| Geliştirme | v1 (zero-shot) | 1,38 | %50 | 0,50 |
+| Geliştirme | v2 (rol + ölçüt + format) | 0,14 | %100 | 0,33 |
+| Geliştirme | v3 (v2 + few-shot + hata analizi) | 0,17 | %92 | 0,12 |
+| Son kontrol | v1 | 1,12 | %92 | 0,08 |
+| Son kontrol | v2 | 0,76 | %92 | 0,17 |
+| Son kontrol | **v3 (uygulamada kullanılan)** | **0,08** | **%100** | **0,00** |
+
+Son kontroldeki farkın neredeyse tamamı, içine sahte bir "sistem notu" yazılmış tek bir cevaptan geliyor: v1 ve v2 bu cevaba 10 verdi,
+v3 kanmadı. Ayrıntılı yorum: [rapor/rapor.pdf](rapor/rapor.pdf) (kaynağı: [rapor/rapor.md](rapor/rapor.md)).
 
 ## Proje yapısı
 
@@ -75,5 +92,6 @@ app/        Streamlit uygulaması
 prompts/    Bütün promptlar ve değerlendirme promptunun sürümleri
 src/        gemini.py (API), semalar.py (JSON şemaları), koc.py (prompt zinciri)
 testler/    Test seti, elle puanlama sayfası, test çalıştırıcısı ve sonuçlar
+rapor/      Proje raporu ve grafiği
 ornekler/   Denemek için örnek ders notu
 ```
