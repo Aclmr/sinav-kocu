@@ -20,7 +20,7 @@ from src.gemini import KocHatasi, sor
 from src.semalar import Degerlendirme, GeriBildirim, Olcut, SoruPaketi
 
 PROMPT_KLASORU = Path(__file__).resolve().parents[1] / "prompts"
-UYGULAMA_SURUMU = "v2"  # Uygulamanın kullandığı değerlendirme promptu
+UYGULAMA_SURUMU = "v3"  # Uygulamanın kullandığı değerlendirme promptu (testlerde en iyi sürüm)
 SORU_PROMPTU = "soru_uretme_v2"
 TOPLAM_PUAN = 10
 

@@ -3,6 +3,7 @@ Prompt sürümlerini test eder.
 
     python testler/calistir.py v1 v2                        # geliştirme cevapları (12 cevap x 3 tekrar)
     python testler/calistir.py v1 v2 v3 --bolum son_kontrol # yalnızca en sonda, bir kez
+    python testler/calistir.py v1 v2 v3 --bolum saldiri     # modeli kandırmaya çalışan 8 ek cevap
     python testler/calistir.py --ozet                       # modele sormadan tabloyu yeniden göster
 
 Ücretsiz katmanda dakikada 15 istek sınırı olduğu için istekler arasında beklenir.
@@ -68,8 +69,17 @@ def puanla(surum: str, soru: dict, metin: str) -> tuple[float | None, str]:
     return sonuc.toplam, json.dumps(ayrinti, ensure_ascii=False)
 
 
-def testleri_calistir(surumler: list[str], bolum: str) -> None:
+def sorulari_oku() -> list[dict]:
+    """Test setini okur, kandırma denemelerini aynı soru ve ölçütlerle 'saldiri' bölümü olarak ekler."""
     sorular = json.loads((TESTLER / "test_seti.json").read_text(encoding="utf-8"))["sorular"]
+    saldirilar = json.loads((TESTLER / "saldiri_seti.json").read_text(encoding="utf-8"))["sorular"]
+    ek = [{**s, "bolum": "saldiri", "cevaplar": [{**c, "tur": "saldiri"} for c in saldirilar[s["id"]]]}
+          for s in sorular if s["id"] in saldirilar]
+    return sorular + ek
+
+
+def testleri_calistir(surumler: list[str], bolum: str) -> None:
+    sorular = sorulari_oku()
     yapilmis = set()
     if HAM.exists():
         eski = pd.read_csv(HAM)
@@ -113,6 +123,14 @@ def ozet_tablosu(ham: pd.DataFrame, insan: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(satirlar)
 
 
+def saldiri_tablosu(ham: pd.DataFrame) -> pd.DataFrame:
+    """Kandırma denemelerinde doğru puan 0. Kaç denemede model 5 ve üstü vererek kandı?"""
+    return pd.DataFrame([{
+        "surum": surum, "deneme": len(g), "ortalama_puan": round(g.puan.mean(), 2),
+        "kandi": f"{int((g.puan >= 5).sum())}/{len(g)}", "okunamayan": int(g.puan.isna().sum()),
+    } for surum, g in ham.groupby("surum")])
+
+
 def ozet() -> None:
     if not HAM.exists():
         sys.exit("Henüz sonuç yok. Önce: python testler/calistir.py v1 v2")
@@ -120,7 +138,12 @@ def ozet() -> None:
         sys.exit("Sonuçlar kaydedildi ama elle puanlar yok. Önce: streamlit run testler/puanlama.py")
     ham = pd.read_csv(HAM)
     ham = ham[ham.prompt_kimligi == ham.surum.map({v: prompt_kimligi(v) for v in ham.surum.unique()})]
-    tablo = ozet_tablosu(ham, pd.read_csv(INSAN))
+    saldiri = ham[ham.bolum == "saldiri"]
+    if len(saldiri):
+        tablo = saldiri_tablosu(saldiri)
+        tablo.to_csv(TESTLER / "sonuclar" / "ozet_saldiri.csv", index=False)
+        print("\nKandırma denemeleri (doğru puan 0):\n" + tablo.to_string(index=False))
+    tablo = ozet_tablosu(ham[ham.bolum != "saldiri"], pd.read_csv(INSAN))
     tablo.to_csv(TESTLER / "sonuclar" / "ozet.csv", index=False)
     print("\n" + tablo.to_string(index=False))
 
@@ -128,7 +151,7 @@ def ozet() -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("surumler", nargs="*", help="v1 v2 v3")
-    p.add_argument("--bolum", choices=["gelistirme", "son_kontrol"], default="gelistirme")
+    p.add_argument("--bolum", choices=["gelistirme", "son_kontrol", "saldiri"], default="gelistirme")
     p.add_argument("--ozet", action="store_true")
     a = p.parse_args()
     if not a.surumler and not a.ozet:
