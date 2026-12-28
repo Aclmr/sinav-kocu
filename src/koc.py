@@ -21,7 +21,7 @@ from src.semalar import Degerlendirme, GeriBildirim, Olcut, SoruPaketi
 
 PROMPT_KLASORU = Path(__file__).resolve().parents[1] / "prompts"
 UYGULAMA_SURUMU = "v3"  # Uygulamanın kullandığı değerlendirme promptu (testlerde en iyi sürüm)
-SORU_PROMPTU = "soru_uretme_v2"
+SORU_PROMPTU = "soru_uretme_v3"
 TOPLAM_PUAN = 10
 
 

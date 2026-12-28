@@ -149,10 +149,17 @@ geldiği için bu karışıklık oluşmuyor.
 
 ![v2 ile ilk canlı deneme. Cevapta "eğitimde başarısı yüksek ama testte düşüktür" yazdığı hâlde ikinci ölçütte "hiç değinmediğin" deniyor.](gorseller/ekran-degerlendirme-v2.png){width=70%}
 
-Aynı ekran bir sorun daha gösterdi: soru üretme promptu aynı bilgiyi iki ölçütte istemişti. `soru_uretme_v2` promptuna ölçütlerin
-çakışmaması kuralı eklendi. Bu değişikliğin etkisi sayısal olarak ölçülmedi.
+### Soru üretme promptu
 
-v3 her hatayı çözmedi. "Yeni verilerde kötü sonuç verir" diyen cevaba üç denemenin birinde yine "değinmemişsin" dedi. Bir başka eksik
+Canlı denemeler, puanlama hatasının bir kısmının değerlendirmeden değil **ölçütlerden** geldiğini gösterdi. Yukarıdaki ekranda v1 aynı
+bilgiyi iki ayrı ölçütte istemişti. v2'ye ölçütlerin çakışmaması kuralı eklendi. Bu kez model ayrıntıları tek ölçütte topladı ve tam
+puan için üçünü birden istedi: gürültüyü öğrenme, yeni veride başarının düşmesi ve farkın artması. Overfitting'i doğru tanımlayan bir
+cevap bu yüzden 3 üzerinden 1,5 aldı. v3'te her ölçüt tek bir temel fikir istiyor, ayrıntılar yardımcı bilgi olarak yazılıyor. Bu
+değişikliklerin etkisi elle incelendi, sayısal olarak ölçülmedi.
+
+### v3'te kalan hatalar
+
+Değerlendirme promptu v3 her hatayı çözmedi. "Yeni verilerde kötü sonuç verir" diyen cevaba üç denemenin birinde yine "değinmemişsin" dedi. Bir başka eksik
 cevaba 7 yerine 8,5 vererek fazla cömert davrandı. Geliştirme cevaplarına daha fazla uydurmamak için prompt bu noktada donduruldu.
 
 ### Son kontroldeki kırılma: prompt injection
@@ -212,6 +219,8 @@ ve GitHub'a gönderilmez.
 - **Tek ders:** Testler makine öğrenmesi konularında yapıldı.
 - **Seçimde kullanılan son kontrol:** Sürüm seçimi son kontrol sonucuna göre yapıldığı için v3'ün puanı biraz iyimser olabilir.
 - **Bilinen saldırılar:** Kandırma testi 8 türle sınırlı. Yeni bir yöntem modeli yine kandırabilir.
+- **Elle yazılmış ölçütler:** Testlerdeki ölçütler elle hazırlandı, uygulamada ise ölçütleri model yazıyor. Model gereğinden ayrıntılı
+  ölçüt yazarsa puanlar testlerdekinden daha katı çıkabilir.
 - **Ölçülmeyen adımlar:** Soru üretme ve geri bildirim adımları yalnızca elle incelendi.
 
 ## 11. Sonuç

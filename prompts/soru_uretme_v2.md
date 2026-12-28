@@ -1,4 +1,4 @@
-# Soru üretme promptu v2 (zincirin 1. adımı, uygulamanın kullandığı sürüm)
+# Soru üretme promptu v2 (eski sürüm, karşılaştırma için saklanıyor)
 
 Teknikler: role prompting, structured output, prompt chaining (çıktısı değerlendirme adımına girer).
 Bu başlığın altındaki açıklama modele gönderilmez, yalnızca SISTEM ve KULLANICI bölümleri gönderilir.
