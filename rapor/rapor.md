@@ -158,7 +158,16 @@ cevap bu yüzden 3 üzerinden 1,5 aldı.
 
 v3'te yalnızca kural yazmakla yetinilmedi, **çıktı şeması** da değiştirildi. Tam puan için şart olan tek fikir ile kabul edilen diğer
 ifadeler ayrı alanlarda isteniyor. Şemadaki alan adları ve açıklamaları da modele gittiği için structured output yalnızca biçimi değil,
-içeriği de yönlendiriyor. Bu değişikliklerin etkisi elle incelendi, sayısal olarak ölçülmedi.
+içeriği de yönlendiriyor. v3 ile üç canlı deneme yapıldı, beklenen puan her denemeden önce yazıldı:
+
+| Deneme cevabı | Beklenen | Uygulamanın verdiği |
+|---|---|---|
+| Tanım tam, üç yöntemden ikisi var | 7-8 | 8 |
+| Overfitting yerine underfitting diyen yanlış cevap | 0-1 | 0 |
+| Teşhis doğru, iki yöntemden biri var ve gerekçesi yok | 5-6 | 7 |
+
+Uygulama iyi, orta ve yanlış cevabı ayırabiliyor, orta cevapta biraz cömert davranıyor. Üç deneme bir eğilim gösterir, kesin bir ölçüm
+değildir.
 
 ### v3'te kalan hatalar
 
