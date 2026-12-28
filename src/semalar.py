@@ -21,8 +21,27 @@ class Olcut(BaseModel):
 
 
 class SoruPaketi(BaseModel):
+    """Uygulamanın kullandığı son hâl: soru, ölçütler ve örnek cevap."""
+    soru: str
+    olcutler: list[Olcut]
+    ornek_cevap: str
+
+
+# Soru üretme adımında modelin dolduracağı ölçüt. Şart olan fikir ile yardımcı ifadeler ayrı alanlarda
+# istenir ki model bütün ayrıntıları tek şartta toplamasın.
+# Not: Alan adları, description metinleri ve sınıfın docstring'i de modele gider, yani promptun
+# parçasıdır. Bu açıklama modele gitmesin diye docstring değil, yorum satırı olarak yazıldı.
+class UretilenOlcut(BaseModel):
+    ad: str = Field(description="Ölçütün kısa adı")
+    temel_fikir: str = Field(description="Tam puan için yeterli olan tek fikir, tek kısa cümle")
+    kabul_edilen_ifadeler: list[str] = Field(
+        description="Aynı fikri anlatan 2-4 başka söyleyiş veya örnek. Bunlar şart değildir")
+    en_yuksek_puan: int = Field(description="Bu ölçütten alınabilecek en yüksek puan")
+
+
+class UretilenSoru(BaseModel):
     soru: str = Field(description="Açık uçlu sınav sorusu")
-    olcutler: list[Olcut] = Field(description="3-5 ölçüt, puanlarının toplamı 10")
+    olcutler: list[UretilenOlcut] = Field(description="3-5 ölçüt, puanlarının toplamı 10")
     ornek_cevap: str = Field(description="Bütün ölçütleri karşılayan örnek cevap")
 
 

@@ -163,7 +163,7 @@ kod kontrol eder, geçmiyorsa o ölçüte puan vermez.
 """
     )
     st.markdown("#### Sistem promptları")
-    for baslik, ad in [("1. Soru üretme", SORU_PROMPTU),
+    for baslik, ad in [(f"1. Soru üretme ({SORU_PROMPTU[-2:]})", SORU_PROMPTU),
                        (f"2. Değerlendirme ({UYGULAMA_SURUMU})", f"degerlendirme_{UYGULAMA_SURUMU}"),
                        ("3. Geri bildirim", "geri_bildirim")]:
         with st.expander(baslik):

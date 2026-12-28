@@ -153,9 +153,12 @@ geldiği için bu karışıklık oluşmuyor.
 
 Canlı denemeler, puanlama hatasının bir kısmının değerlendirmeden değil **ölçütlerden** geldiğini gösterdi. Yukarıdaki ekranda v1 aynı
 bilgiyi iki ayrı ölçütte istemişti. v2'ye ölçütlerin çakışmaması kuralı eklendi. Bu kez model ayrıntıları tek ölçütte topladı ve tam
-puan için üçünü birden istedi: gürültüyü öğrenme, yeni veride başarının düşmesi ve farkın artması. Overfitting'i doğru tanımlayan bir
-cevap bu yüzden 3 üzerinden 1,5 aldı. v3'te her ölçüt tek bir temel fikir istiyor, ayrıntılar yardımcı bilgi olarak yazılıyor. Bu
-değişikliklerin etkisi elle incelendi, sayısal olarak ölçülmedi.
+puan için üçünü birden istedi: gürültüyü öğrenme, yeni veride başarının düşmesi ve farkın büyümesi. Overfitting'i doğru tanımlayan iki
+cevap bu yüzden 3 üzerinden 1,5 aldı.
+
+v3'te yalnızca kural yazmakla yetinilmedi, **çıktı şeması** da değiştirildi. Tam puan için şart olan tek fikir ile kabul edilen diğer
+ifadeler ayrı alanlarda isteniyor. Şemadaki alan adları ve açıklamaları da modele gittiği için structured output yalnızca biçimi değil,
+içeriği de yönlendiriyor. Bu değişikliklerin etkisi elle incelendi, sayısal olarak ölçülmedi.
 
 ### v3'te kalan hatalar
 

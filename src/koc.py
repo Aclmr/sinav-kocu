@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src.gemini import KocHatasi, sor
-from src.semalar import Degerlendirme, GeriBildirim, Olcut, SoruPaketi
+from src.semalar import Degerlendirme, GeriBildirim, Olcut, SoruPaketi, UretilenOlcut, UretilenSoru
 
 PROMPT_KLASORU = Path(__file__).resolve().parents[1] / "prompts"
 UYGULAMA_SURUMU = "v3"  # Uygulamanın kullandığı değerlendirme promptu (testlerde en iyi sürüm)
@@ -59,6 +59,13 @@ def olcutleri_yaz(olcutler: list[Olcut]) -> str:
 # ---------------------------------------------------------------------------
 # 1. adım: soru üretme
 # ---------------------------------------------------------------------------
+def olcute_cevir(u: UretilenOlcut) -> Olcut:
+    """Yardımcı ifadeleri parantez içine koyar. Değerlendirme promptu parantez içini şart saymaz."""
+    ifadeler = "; ".join(u.kabul_edilen_ifadeler)
+    aciklama = f"{u.temel_fikir} (şu ifadeler de kabul edilir: {ifadeler})" if ifadeler else u.temel_fikir
+    return Olcut(ad=u.ad, aciklama=aciklama, en_yuksek_puan=u.en_yuksek_puan)
+
+
 def soru_uret(ders_notu: str, soru_turu: str = "Karışık", onceki_sorular: list[str] | None = None) -> SoruPaketi:
     sistem, sablon = prompt_oku(SORU_PROMPTU)
     kullanici = doldur(
@@ -69,10 +76,11 @@ def soru_uret(ders_notu: str, soru_turu: str = "Karışık", onceki_sorular: lis
     )
     # Şema, puanların toplamının 10 olmasını garanti edemez. Bunu kod kontrol eder, tutmazsa bir kez daha ister.
     for _ in range(2):
-        paket = sor(sistem, kullanici, SoruPaketi)
-        puanlar = [o.en_yuksek_puan for o in paket.olcutler]
+        uretilen: UretilenSoru = sor(sistem, kullanici, UretilenSoru)
+        puanlar = [o.en_yuksek_puan for o in uretilen.olcutler]
         if sum(puanlar) == TOPLAM_PUAN and min(puanlar) > 0:
-            return paket
+            return SoruPaketi(soru=uretilen.soru, ornek_cevap=uretilen.ornek_cevap,
+                              olcutler=[olcute_cevir(o) for o in uretilen.olcutler])
     raise KocHatasi("Soru hazırlanırken ölçüt puanları tutmadı. Tekrar dene.")
 
 
